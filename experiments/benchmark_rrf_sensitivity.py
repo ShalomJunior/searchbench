@@ -49,7 +49,7 @@ def main() -> None:
             relevant_ids = [doc_id for doc_id, score in scores.items() if score > 0]
 
             ndcg_list.append(ndcg_at_k(retrieved_ids, scores, k=10))
-            mrr_list.append(mrr(retrieved_ids, relevant_ids))
+            mrr_list.append(mrr(retrieved_ids, relevant_ids, k=10))
             recall_list.append(recall_at_k(retrieved_ids, relevant_ids, k=100))
 
         avg_ndcg = sum(ndcg_list) / len(ndcg_list) if ndcg_list else 0.0

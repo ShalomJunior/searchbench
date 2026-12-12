@@ -5,13 +5,7 @@ import time
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import argparse
-from src.bm25 import BM25Engine
-from src.elastic import ElasticBM25Engine
-from src.dense import DenseEngine
-from src.hybrid import RRFHybridEngine
-from src.reranker import CrossEncoderReRanker
 from src.evaluation.metrics import ndcg_at_k, mrr, recall_at_k
-from src.evaluation.data import load_beir_dataset, format_beir_corpus
 
 
 def evaluate_pipeline(name: str, queries: dict, qrels: dict, search_func) -> None:
@@ -38,7 +32,7 @@ def evaluate_pipeline(name: str, queries: dict, qrels: dict, search_func) -> Non
         retrieved_ids = [doc_id for doc_id, _ in results]
 
         ndcg_list.append(ndcg_at_k(retrieved_ids, scores, k=10))
-        mrr_list.append(mrr(retrieved_ids, relevant_ids))
+        mrr_list.append(mrr(retrieved_ids, relevant_ids, k=10))
         recall_list.append(recall_at_k(retrieved_ids, relevant_ids, k=100))
         valid_queries += 1
 
@@ -53,6 +47,13 @@ def evaluate_pipeline(name: str, queries: dict, qrels: dict, search_func) -> Non
 
 
 def main() -> None:
+    from src.bm25 import BM25Engine
+    from src.elastic import ElasticBM25Engine
+    from src.dense import DenseEngine
+    from src.hybrid import RRFHybridEngine
+    from src.reranker import CrossEncoderReRanker
+    from src.evaluation.data import load_beir_dataset, format_beir_corpus
+
     parser = argparse.ArgumentParser(description="Multi-Stage Architecture Benchmark")
     parser.add_argument(
         "--dataset",
